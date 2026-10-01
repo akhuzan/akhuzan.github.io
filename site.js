@@ -3,6 +3,18 @@
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 首页题字:字形下载好再开始淡入,一出现就是最终的字
+  var hero = document.querySelector('.hero-in');
+  if (hero) {
+    var go = function () { root.classList.add('fx'); };
+    if (document.fonts && document.fonts.load) {
+      Promise.all([].map.call(hero.querySelectorAll('.eyebrow,.gname'), function (n) {
+        var s = getComputedStyle(n);
+        return document.fonts.load(s.fontStyle + ' ' + s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily, n.textContent);
+      })).then(go, go);
+    } else go();
+  }
+
   // 复制:成功时图标换成对勾,上方浮出「已复制」;剪贴板不可用时退回选中复制
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.cpb'); if (!b) return;
