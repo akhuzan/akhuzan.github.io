@@ -1,4 +1,4 @@
-// 圣山契约行会:复制键、约法语言与判决书视图两组分段切换、顶栏阴影、目录高亮
+// 圣山契约行会:复制键、语言单、判决书视图的分段切换、顶栏阴影、目录高亮
 (function () {
   var root = document.documentElement;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -55,64 +55,33 @@
     function onScroll() { if (top) top.classList.toggle('scrolled', window.scrollY > 8); }
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
 
-    // 约法:六种语言
-    var cov = document.querySelector('.cov');
-    var cseg = cov && cov.querySelector('.cov-h .seg');
-    if (cseg) {
-      mark(cseg, 'data-set-cl', root.dataset.cl);
-      place(cseg, false);
-      cseg.addEventListener('click', function (e) {
-        var b = e.target.closest('button[data-set-cl]'); if (!b) return;
-        var l = b.getAttribute('data-set-cl'); if (l === root.dataset.cl) return;
-        // 记下读到哪一条,换语言后停在同一条
-        var keep = null, y = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 90);
-        var vis = cov.querySelector('.ctx[data-l="' + root.dataset.cl + '"]');
-        if (vis && window.scrollY > 200) {
-          var els = vis.querySelectorAll('[id]');
-          for (var i = 0; i < els.length; i++) { if (els[i].getBoundingClientRect().top >= y - 4) { keep = els[i].id; break; } }
-        }
-        mark(cseg, 'data-set-cl', l); place(cseg, true);
-        swap(cov, function () {
-          root.dataset.cl = l;
-          try { localStorage.setItem('akz.cl', l); } catch (_) {}
-          try { var u = new URL(location.href); u.searchParams.set('l', l); history.replaceState(null, '', u); } catch (_) {}
-          if (keep) {
-            var t = cov.querySelector('.ctx[data-l="' + l + '"] [id="' + keep + '"]');
-            if (t) window.scrollTo(0, t.getBoundingClientRect().top + window.scrollY - y);
-          }
-          spy();
-        });
-      });
-    }
+    // 带 # 打开(换语言、别处来的链接)时直接落到那一条,不一路滚过去;前进后退仍由浏览器恢复原位
+    var nt = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    var at = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (at && at.offsetParent && (!nt || nt.type === 'navigate')) at.scrollIntoView({ behavior: 'instant', block: 'start' });
 
-    // 目录:读到哪一节,哪一节点亮
-    var spyItems = [];
-    function spy() {
-      if (!cov) return;
-      var toc = cov.querySelector('.toc[data-l="' + root.dataset.cl + '"]'); if (!toc) return;
-      var links = toc.querySelectorAll('a'), y = 120, cur = null;
-      links.forEach(function (a) {
-        var t = cov.querySelector('.ctx[data-l="' + root.dataset.cl + '"] [id="' + a.getAttribute('href').slice(1) + '"]');
-        if (t && t.getBoundingClientRect().top < y) cur = a;
-      });
-      cov.querySelectorAll('.toc a.on').forEach(function (a) { if (a !== cur) a.classList.remove('on'); });
-      if (cur) cur.classList.add('on');
+    // 语言单:点别处、按 Esc 收起
+    var lm = document.querySelector('.lm');
+    if (lm) {
+      document.addEventListener('click', function (e) { if (lm.open && !lm.contains(e.target)) lm.open = false; });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lm.open) { lm.open = false; lm.querySelector('summary').focus(); } });
+      window.addEventListener('pagehide', function () { lm.open = false; });
     }
-    if (cov) { spy(); window.addEventListener('scroll', function () { requestAnimationFrame(spy); }, { passive: true }); }
-    // 目录里的链接只在本语言的正文里找
-    if (cov) cov.addEventListener('click', function (e) {
-      var a = e.target.closest('.toc a, .cn'); if (!a) return;
-      var id = a.getAttribute('href').slice(1);
-      var t = cov.querySelector('.ctx[data-l="' + root.dataset.cl + '"] [id="' + id + '"]'); if (!t) return;
-      e.preventDefault();
-      t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-      try { history.replaceState(null, '', location.pathname + location.search + '#' + id); } catch (_) {}
+    // 换语言:六种语言同一处的 id 相同,记下读到哪一条,换过去停在同一条
+    function reading() {
+      if (window.scrollY <= 200) return '';
+      var g = document.querySelector('.gsec.on'); if (g) return g.id;
+      var y = (parseFloat(getComputedStyle(root).scrollPaddingTop) || 90), els = document.querySelectorAll('.cov .ctx [id]');
+      for (var i = 0; i < els.length; i++) if (els[i].getBoundingClientRect().top >= y - 4) return els[i].id;
+      return '';
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[data-lang]'); if (!a) return;
+      var id = reading(); a.hash = id;
     });
-    // 带 # 打开时,跳到本语言里的那一条
-    if (cov && location.hash.length > 1) {
-      var t0 = cov.querySelector('.ctx[data-l="' + root.dataset.cl + '"] [id="' + location.hash.slice(1) + '"]');
-      if (t0) setTimeout(function () { t0.scrollIntoView({ block: 'start' }); }, 0);
-    }
+    // 约法的语言条放不下时,把当前语言滚到看得见处
+    var sl = document.querySelector('.seg-l'), son = sl && sl.querySelector('[aria-current]');
+    if (son && son.offsetLeft + son.offsetWidth > sl.clientWidth) sl.scrollLeft = son.offsetLeft - 24;
 
     // 判决书:全部 / 按判官
     var rseg = document.querySelector('.seg [data-set-rv]');
@@ -133,8 +102,8 @@
       if (/^#j-/.test(location.hash)) { var tj = document.getElementById(location.hash.slice(1)); if (tj) setTimeout(function () { tj.scrollIntoView({ block: 'start' }); }, 0); }
     }
 
-    // 行会页与判决书页:左边目录随读到的那一节点亮
-    var docs = document.querySelectorAll('.docpage .cov-grid');
+    // 约法、行会与判决书页:左边目录随读到的那一节点亮
+    var docs = document.querySelectorAll('.cov-grid');
     function dspy() {
       docs.forEach(function (g) {
         if (!g.offsetParent || g.getAttribute('data-spy') === 'on') return;
@@ -186,7 +155,7 @@
     }
 
     // 字体到齐、窗口改变时,滑块重新对位
-    function replace() { document.querySelectorAll('.seg').forEach(function (s) { place(s, false); }); }
+    function replace() { document.querySelectorAll('.seg:not(.seg-l)').forEach(function (s) { place(s, false); }); }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(replace);
     window.addEventListener('resize', replace);
   }
