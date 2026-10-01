@@ -30,9 +30,12 @@ main{flex:1}
 /* 换页:顶栏留在原处,正文淡出,新的一页从下方轻轻浮上来 */
 @view-transition{navigation:auto}
 .top{view-transition-name:top}
-::view-transition-group(top),::view-transition-old(top),::view-transition-new(top){animation:none}
-::view-transition-old(root){animation:180ms ease-in both vt-out}
-::view-transition-new(root){animation:420ms var(--ease) 30ms both vt-in}
+/* 顶栏不动:旧顶栏的快照直接撤掉,只留新的,换语言时两种文字不会叠在一起;
+   正文先淡出,淡完再淡入,前后两页的字不同时出现 */
+::view-transition-group(top),::view-transition-new(top){animation:none}
+::view-transition-old(top){animation:none;opacity:0}
+::view-transition-old(root){animation:170ms ease-in both vt-out}
+::view-transition-new(root){animation:400ms var(--ease) 170ms both vt-in}
 @keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
 @keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
 
@@ -178,7 +181,7 @@ html[lang="en"] .kick{text-transform:uppercase;letter-spacing:.24em;font-size:11
 .prose{margin-top:32px;color:var(--ink);text-wrap:pretty}
 
 /* 判官 */
-.judges{margin-top:48px;display:grid;gap:16px}
+.judges{margin-top:48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 .jcard{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n go" "a a" "m m";gap:8px 24px;padding:26px 30px;border:1px solid var(--line);border-radius:18px;text-decoration:none;
   transition:border-color .3s,box-shadow .4s var(--ease),transform .4s var(--ease)}
 .jcard:hover{border-color:var(--ink3);box-shadow:0 18px 40px -28px rgba(34,36,41,.35);transform:translateY(-1px)}
@@ -197,6 +200,9 @@ html[lang="en"] .jsec h2,html[lang="en"] .gs>h2{text-transform:uppercase}
 .jsec p+p{margin-top:12px}
 .jsec a{text-decoration:none;color:var(--ink-strong);transition:color .2s}
 .jsec a:hover{color:#000}
+.jabout p{font-size:17px;line-height:2.05;color:var(--ink);text-wrap:pretty}
+html[lang="zh-CN"] .jabout p{text-align:justify;text-justify:inter-character}
+.jabout p+p{margin-top:18px}
 .disc{display:grid;gap:0;border-top:1px solid var(--hair)}
 .disc li{padding:14px 0 14px 1.4em;position:relative;border-bottom:1px solid var(--hair);line-height:1.85}
 .disc li::before{content:"";position:absolute;left:0;top:1.6em;width:6px;height:6px;border-radius:50%;border:1px solid var(--ink3)}
@@ -319,6 +325,70 @@ html[lang="en"] .cf-t{text-transform:uppercase}
 .dls a:hover{border-color:var(--ink3)}
 .dls a span{font:400 11px/1 var(--mono);color:var(--ink3)}
 
+/* 行会页与判决书页:照约法页,左边目录、右边正文,目录每一项宽一些 */
+.doc-grid{grid-template-columns:300px minmax(0,1fr)}
+.doc-grid .toc ol{gap:4px}
+.doc-grid .toc li a{font-size:15px;line-height:1.55;padding:10px 0 10px 18px;gap:14px}
+.doc-grid .toc .tn{min-width:1.6em;font:400 13px/1.9 var(--mono)}
+.doc-grid .toc li a small{display:block;margin-top:2px;font:400 12px/1.4 var(--mono);color:var(--ink3)}
+.toc-g{margin:22px 0 8px;font-size:13px;letter-spacing:.06em;color:var(--ink2)}
+.toc-g:first-of-type{margin-top:4px}
+.toc-g a{text-decoration:none;color:inherit}
+.toc-g a:hover{color:var(--ink-strong)}
+.doc-text>h2:first-child{margin-top:0;padding-top:0;border-top:0}
+.rul>h2{margin-top:0;padding-top:0;border-top:0;align-items:center}
+.rul+.rul{margin-top:64px;padding-top:44px;border-top:1px solid var(--hair)}
+.rul-m{margin-top:-8px;font-size:13.5px;color:var(--ink2)}
+.rul-m a{text-decoration:none;color:var(--ink)}
+.rul-m a:hover{color:#000}
+.rul-kv{margin-top:20px}
+.rul-kv>div{grid-template-columns:96px 1fr;padding:9px 0;font-size:14.5px}
+html[lang="en"] .rul-kv>div{grid-template-columns:150px 1fr}
+.rul .r-body{margin-top:28px}
+.r-body h3{margin:32px 0 10px;font:400 18px/1.4 var(--serif-zh);letter-spacing:.1em;color:var(--ink-strong)}
+.r-body h3:first-of-type{margin-top:0}
+.rul-link{margin-top:24px}
+.rul-link a{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--ink2);text-decoration:none}
+.rul-link a:hover{color:var(--ink-strong)}
+.rul-link a:hover .arr{transform:translateX(3px)}
+.docpage .byj-h{margin-bottom:28px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.docpage .byj+.byj{margin-top:80px}
+.docpage .rv .cov-grid{margin-top:36px}
+
+/* 行会页:每一节至少一屏、内容居中;跨过视窗正中线的那一节淡入,离开时淡出(照 kaptonia.github.io 原理页) */
+.guildpage .doc-grid{margin-top:8px}
+.gsec{min-height:calc(100vh - var(--top));min-height:calc(100svh - var(--top));display:flex;flex-direction:column;justify-content:center;padding-block:10vh}
+.gs-i{max-width:680px}
+.gs-i h2{margin:0 0 30px;font:400 28px/1.35 var(--serif-zh);letter-spacing:.12em;color:var(--ink-strong)}
+html[lang="en"] .gs-i h2{font-family:var(--display);font-weight:300;font-size:31px;letter-spacing:-.005em;font-variation-settings:"FLAR" 100}
+.gs-i p{font-size:17px;line-height:2.05;color:var(--ink);text-wrap:pretty}
+html[lang="zh-CN"] .gs-i p{text-align:justify;text-justify:inter-character}
+.gs-i>*+p{margin-top:18px}
+.gs-i h2+p{margin-top:0}
+.gs-i b{font-weight:600;color:var(--ink-strong)}
+.gs-i a{color:var(--ink-strong);text-decoration:none}
+.gs-i p.gl{margin-top:34px;font-size:14px;line-height:1.7;color:var(--ink2);letter-spacing:.04em;text-align:start}
+.gq{margin:30px 0 32px;padding:2px 0 2px 26px;border-left:1px solid color-mix(in srgb,var(--sun) 65%,transparent)}
+.gq blockquote{display:grid;gap:6px}
+.gs-i .gq p{margin:0;font:400 18px/2.05 var(--serif-zh);color:var(--ink-strong);text-align:start}
+html[lang="en"] .gs-i .gq p{font-family:var(--display);font-weight:300;font-style:italic;font-size:18.5px;line-height:1.8;font-variation-settings:"FLAR" 100}
+.gq figcaption{margin-top:12px;font-size:13px;letter-spacing:.12em;color:var(--ink2)}
+.gs-i .grow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:baseline;margin-top:14px;padding:16px 22px;border:1px solid var(--line);border-radius:14px;text-align:start}
+.grow b{font-weight:500;white-space:nowrap}
+.grow span{color:var(--ink)}
+.gkv{margin-top:14px;border-top:1px solid var(--hair)}
+.gkv>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--hair);align-items:baseline}
+html[lang="en"] .gkv>div{grid-template-columns:150px minmax(0,1fr)}
+.gkv dt{font-size:14px;color:var(--ink2);letter-spacing:.04em}
+.gkv dd{font-size:16px;line-height:1.9;color:var(--ink)}
+.gkv+p{margin-top:30px}
+.faq{display:grid;gap:28px}
+.faq dt{font:500 17px/1.6 var(--serif-zh);color:var(--ink-strong);letter-spacing:.04em}
+html[lang="en"] .faq dt{font-family:var(--display);font-weight:500;letter-spacing:0;font-variation-settings:"FLAR" 100}
+.faq dd{margin-top:8px;font-size:16px;line-height:1.95;color:var(--ink)}
+html.js .gsec .gs-i{opacity:0;transform:translateY(16px);filter:blur(3px);transition:opacity .5s ease .45s,transform .7s var(--ease) .45s,filter .5s ease .45s}
+html.js .gsec.on .gs-i{opacity:1;transform:none;filter:none;transition:opacity 1s ease .2s,transform 1.3s var(--ease) .2s,filter 1s ease .2s}
+
 /* 判决书 */
 .rv{display:none}
 html[data-rv="all"] .rv[data-v="all"],html[data-rv="judge"] .rv[data-v="judge"]{display:block}
@@ -371,6 +441,7 @@ html[lang="en"] .r-meta>div{grid-template-columns:96px 1fr}
 /* 窄屏 */
 @media (max-width:900px){
   .jgrid{grid-template-columns:1fr}
+  .judges{grid-template-columns:1fr}
   .jside{position:static}
   .gs{grid-template-columns:1fr;gap:10px}
   .dlist li{grid-template-columns:1fr auto;gap:2px 14px}
@@ -413,11 +484,17 @@ html[lang="en"] .r-meta>div{grid-template-columns:96px 1fr}
   .cl-list li{grid-template-columns:1fr;gap:0}
   .ctx h2{margin-top:48px}
   .cl{padding-inline-start:2em}
+  .gsec{padding-block:7vh}
+  .gs-i h2{font-size:24px}
+  .gs-i p{font-size:16px;line-height:2}
+  .gkv>div,html[lang="en"] .gkv>div{grid-template-columns:1fr;gap:2px}
+  .gs-i .grow{grid-template-columns:1fr;gap:4px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   .art img,.hero-in>*{animation:none}
   html.js .rg [data-r]{opacity:1;transform:none;transition:none}
+  html.js .gsec .gs-i{opacity:1;transform:none;filter:none;transition:none}
   .seg.ready .seg-th,.cov-title,.cov-side,.cov-text,.rv{transition:none}
 }

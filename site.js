@@ -121,6 +121,44 @@
       if (/^#j-/.test(location.hash)) { var tj = document.getElementById(location.hash.slice(1)); if (tj) setTimeout(function () { tj.scrollIntoView({ block: 'start' }); }, 0); }
     }
 
+    // 行会页与判决书页:左边目录随读到的那一节点亮
+    var docs = document.querySelectorAll('.docpage .cov-grid');
+    function dspy() {
+      docs.forEach(function (g) {
+        if (!g.offsetParent || g.getAttribute('data-spy') === 'on') return;
+        var cur = null;
+        g.querySelectorAll('.toc li a').forEach(function (a) {
+          var t = document.getElementById(a.getAttribute('href').slice(1));
+          if (t && t.getBoundingClientRect().top < 140) cur = a;
+        });
+        g.querySelectorAll('.toc a.on').forEach(function (a) { if (a !== cur) a.classList.remove('on'); });
+        if (cur) cur.classList.add('on');
+      });
+    }
+    if (docs.length) {
+      dspy();
+      window.addEventListener('scroll', function () { requestAnimationFrame(dspy); }, { passive: true });
+      document.addEventListener('click', function (e) { if (e.target.closest('[data-set-rv]')) setTimeout(dspy, 400); });
+    }
+
+    // 行会页:哪一节跨过视窗正中线,哪一节淡入、目录里那一项点亮;离开时淡出(照 kaptonia.github.io 原理页)
+    var gsecs = document.querySelectorAll('.gsec');
+    if (gsecs.length) {
+      var gtoc = document.querySelector('[data-spy="on"] .toc');
+      function lightToc() {
+        if (!gtoc) return;
+        var on = document.querySelector('.gsec.on');
+        gtoc.querySelectorAll('li a').forEach(function (a) { a.classList.toggle('on', !!on && a.getAttribute('href') === '#' + on.id); });
+      }
+      if ('IntersectionObserver' in window && !reduce) {
+        var sio = new IntersectionObserver(function (es) {
+          es.forEach(function (e) { e.target.classList.toggle('on', e.isIntersecting); });
+          lightToc();
+        }, { rootMargin: '-50% 0px -50% 0px' });
+        gsecs.forEach(function (x) { sio.observe(x); });
+      } else { gsecs.forEach(function (x) { x.classList.add('on'); }); }
+    }
+
     // 首页:按钮一组、经文一组,各自进入视野时淡入一次
     var groups = document.querySelectorAll('.rg');
     if (groups.length) {
