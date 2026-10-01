@@ -315,8 +315,13 @@ html[data-cl="ar"] [data-l="ar"],html[data-cl="fr"] [data-l="fr"],html[data-cl="
 .cf-t{font-size:12px;letter-spacing:.14em;color:var(--ink3);margin-bottom:12px}
 html[lang="en"] .cf-t{text-transform:uppercase}
 .cf-t2{margin-top:28px}
-.cf-pub{list-style:none;margin:0;padding:0;display:grid;gap:6px}
-.cf-pub .ext{margin:0;font-size:13.5px}
+.cf-id{width:fit-content;max-width:100%}
+.cf-id .cv{display:flex;justify-content:space-between;gap:12px}
+.cf-pub{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.cf-pub .ext{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0;font-size:13.5px;line-height:1.7}
+.cf-l{display:flex;flex-direction:column}
+.cf-d{white-space:nowrap;color:var(--ink3)}
+.cf-pub .i-ext{flex:none;width:14px;height:14px;margin-inline:8px}
 .vers{display:grid;gap:6px}
 .vers li{display:flex;gap:12px;align-items:baseline;font-size:14.5px}
 .vers a{text-decoration:none;color:var(--ink2)}
