@@ -116,7 +116,7 @@ html.js .rg.in [data-r]{opacity:1;transform:none}
 /* 首页 · 介绍与经文 */
 .intro{max-width:calc(760px + 2 * var(--gut));padding-top:clamp(24px,5vw,48px)}
 .lede{font-size:18.5px;line-height:1.85;color:var(--ink);text-wrap:pretty}
-html[lang="zh-CN"] .lede{font-size:18px;line-height:2.05;text-align:justify;text-justify:inter-character}
+html[lang="zh-CN"] .lede{font-size:18px;line-height:2.05}
 .gates{max-width:calc(820px + 2 * var(--gut));margin-top:clamp(8px,2vw,24px);display:grid;grid-template-columns:repeat(3,1fr);position:relative}
 .gates::before{content:"";position:absolute;left:var(--gut);right:var(--gut);top:0;height:1px;background:var(--line)}
 .gate{position:relative;display:flex;align-items:center;padding:24px 40px 24px 0;text-decoration:none;border-bottom:1px solid var(--line)}
@@ -201,7 +201,6 @@ html[lang="en"] .jsec h2,html[lang="en"] .gs>h2{text-transform:uppercase}
 .jsec a{text-decoration:none;color:var(--ink-strong);transition:color .2s}
 .jsec a:hover{color:#000}
 .jabout p{font-size:17px;line-height:2.05;color:var(--ink);text-wrap:pretty}
-html[lang="zh-CN"] .jabout p{text-align:justify;text-justify:inter-character}
 .jabout p+p{margin-top:18px}
 .disc{display:grid;gap:0;border-top:1px solid var(--hair)}
 .disc li{padding:14px 0 14px 1.4em;position:relative;border-bottom:1px solid var(--hair);line-height:1.85}
@@ -370,7 +369,6 @@ html[lang="en"] .rul-kv>div{grid-template-columns:150px 1fr}
 .gs-i h2{margin:0 0 30px;font:400 28px/1.35 var(--serif-zh);letter-spacing:.12em;color:var(--ink-strong)}
 html[lang="en"] .gs-i h2{font-family:var(--display);font-weight:300;font-size:31px;letter-spacing:-.005em;font-variation-settings:"FLAR" 100}
 .gs-i p{font-size:17px;line-height:2.05;color:var(--ink);text-wrap:pretty}
-html[lang="zh-CN"] .gs-i p{text-align:justify;text-justify:inter-character}
 .gs-i>*+p{margin-top:18px}
 .gs-i h2+p{margin-top:0}
 .gs-i b{font-weight:600;color:var(--ink-strong)}
